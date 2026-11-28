@@ -13,7 +13,7 @@ game (
 	rom ( name "1 Nuke! Dasshutsu Game - My Home Hen (Japan) (WiiWare).wad" size 13491392 crc 10000045 serial "WEMJ" )
 )
 game (
-	name "1000 Cooking Recipes from Elle a Table (Europe) (En,Fr,De,Es,It) (NDSi Enhanced)"
+	name "1000 Cooking Recipes from Elle a Table (Europe) (En,Fr,De,Es,It)"
 	region "Europe"
 	language "English / French / German / Spanish / Italian"
 	enhancement_hw "Nintendo DSi"
@@ -124,6 +124,16 @@ game (
 	name "Space Mutants (World) (v1.03) (DK) (Retro Achievements)"
 	region "World"
 	rom ( name "Space Mutants (World) (v1.03) (DK) (Retro Achievements).nes" size 524288 crc 10000003 )
+)
+game (
+	name "Suicide Run (World)"
+	region "World"
+	rom ( name "Suicide Run (World) (Aftermarket) (Unl).gbc" size 262144 crc 10000024 )
+)
+game (
+	name "Suicide Run (World) (GB Compatible)"
+	region "World"
+	rom ( name "Suicide Run (World) (GB Compatible) (Aftermarket) (Unl).gbc" size 262144 crc 10000025 )
 )
 game (
 	name "Super Mario World (USA)"
