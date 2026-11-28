@@ -36,13 +36,13 @@ game (
 	rom ( name "Azkend 2 - The World Beneath (USA) (PSN).vpk" size 63077443 crc 10000044 )
 )
 game (
-	name "Azure Dreams (USA) (SGB Enhanced) (GB Compatible)"
+	name "Azure Dreams (USA)"
 	region "USA"
 	enhancement_hw "Super Game Boy"
 	rom ( name "Azure Dreams (USA) (SGB Enhanced) (GB Compatible).gbc" size 1048576 crc 10000020 )
 )
 game (
-	name "Balloon Fight GB (Japan) (SGB Enhanced, GB Compatible) (NP)"
+	name "Balloon Fight GB (Japan) (NP)"
 	region "Japan"
 	enhancement_hw "Super Game Boy"
 	rom ( name "Balloon Fight GB (Japan) (SGB Enhanced, GB Compatible) (NP).gbc" size 524288 crc 10000021 )
@@ -110,7 +110,7 @@ game (
 	rom ( name "Kirby no Kirakira Kids (Japan) (GB) (Virtual Console).wud" size 4194304 crc 10000002 )
 )
 game (
-	name "Pokemon - Edicion Amarilla - Edicion Especial Pikachu (Spain) (CGB+SGB Enhanced)"
+	name "Pokemon - Edicion Amarilla - Edicion Especial Pikachu (Spain)"
 	region "Spain"
 	enhancement_hw "Super Game Boy"
 	rom ( name "Pokemon - Edicion Amarilla - Edicion Especial Pikachu (Spain) (CGB+SGB Enhanced).gb" size 1048576 crc 10000022 )
