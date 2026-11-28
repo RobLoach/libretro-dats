@@ -75,6 +75,17 @@ test('reads enhancement hardware from the title tags', function () {
 	assert.strictEqual(getEnhancementHw('Super Mario World (USA)'), null)
 })
 
+test('drops the Game Boy enhancement tags, keeping enhancement_hw', function () {
+	const clean = cleanGameName('Azure Dreams (USA) (SGB Enhanced) (GB Compatible)', 'Test')
+	assert.strictEqual(clean.title, 'Azure Dreams (USA)')
+	assert.strictEqual(getEnhancementHw(clean.raw), 'Super Game Boy')
+	assert.strictEqual(cleanGameName('Balloon Fight GB (Japan) (SGB Enhanced, GB Compatible) (NP)', 'Test').title, 'Balloon Fight GB (Japan) (NP)')
+	assert.strictEqual(cleanGameName('Pokemon Yellow (Spain) (CGB+SGB Enhanced)', 'Test').title, 'Pokemon Yellow (Spain)')
+	assert.strictEqual(cleanGameName('Tetris DX (World) (GB Compatible)', 'Test').title, 'Tetris DX (World)')
+	// Other enhancement tags stay.
+	assert.strictEqual(cleanGameName('Some Game (Europe) (En,Fr) (NDSi Enhanced)', 'Test').title, 'Some Game (Europe) (En,Fr) (NDSi Enhanced)')
+})
+
 test('keeps a flag that sits where a TOSEC publisher would', function () {
 	// The publisher is dropped along with the date, but a flag in the same
 	// spot is real information: without it both revisions collapse into

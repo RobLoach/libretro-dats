@@ -856,6 +856,11 @@ function cleanGameName(game, name) {
 	// Remove TOSEC multi-language counters like "(M3)".
 	gameName = gameName.replace(/\(M\d\)/g, '')
 
+	// Remove Game Boy "(SGB Enhanced)" and "(GB Compatible)" tags. The
+	// enhancement_hw field still reads Super Game Boy from the original title.
+	gameName = gameName.replace(/\(([^()]+)\)/g, (match, tag) =>
+		tag.split(', ').every((part) => /^(?:CGB\+)?SGB Enhanced$|^GB Compatible$/.test(part)) ? '' : match)
+
 	// Final cleanups: revisions, parenthesis spacing and whitespace collapsing.
 	for (const [from, to] of revisionReplacements) {
 		gameName = gameName.replaceAll(from, to)
