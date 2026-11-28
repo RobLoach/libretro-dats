@@ -39,12 +39,14 @@ game (
 	name "Azure Dreams (USA)"
 	region "USA"
 	enhancement_hw "Super Game Boy"
+	tags "GB Compatible"
 	rom ( name "Azure Dreams (USA) (SGB Enhanced) (GB Compatible).gbc" size 1048576 crc 10000020 )
 )
 game (
 	name "Balloon Fight GB (Japan) (NP)"
 	region "Japan"
 	enhancement_hw "Super Game Boy"
+	tags "GB Compatible"
 	rom ( name "Balloon Fight GB (Japan) (SGB Enhanced, GB Compatible) (NP).gbc" size 524288 crc 10000021 )
 )
 game (
@@ -131,8 +133,9 @@ game (
 	rom ( name "Suicide Run (World) (Aftermarket) (Unl).gbc" size 262144 crc 10000024 )
 )
 game (
-	name "Suicide Run (World) (GB Compatible)"
+	name "Suicide Run (World)"
 	region "World"
+	tags "GB Compatible"
 	rom ( name "Suicide Run (World) (GB Compatible) (Aftermarket) (Unl).gbc" size 262144 crc 10000025 )
 )
 game (

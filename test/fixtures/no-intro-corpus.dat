@@ -125,7 +125,7 @@
 		<description>Azure Dreams (USA) (SGB Enhanced) (GB Compatible)</description>
 		<rom name="Azure Dreams (USA) (SGB Enhanced) (GB Compatible).gbc" size="1048576" crc="10000020"/>
 	</game>
-	<!-- The compatible tag stays when the colour-only twin is there too. -->
+	<!-- The compatible tag moves to the tags field, even beside a colour-only twin. -->
 	<game name="Suicide Run (World) (Aftermarket) (Unl)">
 		<description>Suicide Run (World) (Aftermarket) (Unl)</description>
 		<rom name="Suicide Run (World) (Aftermarket) (Unl).gbc" size="262144" crc="10000024"/>
