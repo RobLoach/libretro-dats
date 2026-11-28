@@ -120,10 +120,19 @@
 		<description>Azkend 2 - The World Beneath (USA) (PSN)</description>
 		<rom name="Azkend 2 - The World Beneath (USA) (PSN).vpk" size="63077443" crc="10000044"/>
 	</game>
-	<!-- Enhancement hardware comes from the tags, which stay in the name. -->
+	<!-- Enhancement hardware comes from the tags, which leave the name. -->
 	<game name="Azure Dreams (USA) (SGB Enhanced) (GB Compatible)">
 		<description>Azure Dreams (USA) (SGB Enhanced) (GB Compatible)</description>
 		<rom name="Azure Dreams (USA) (SGB Enhanced) (GB Compatible).gbc" size="1048576" crc="10000020"/>
+	</game>
+	<!-- The compatible tag stays when the colour-only twin is there too. -->
+	<game name="Suicide Run (World) (Aftermarket) (Unl)">
+		<description>Suicide Run (World) (Aftermarket) (Unl)</description>
+		<rom name="Suicide Run (World) (Aftermarket) (Unl).gbc" size="262144" crc="10000024"/>
+	</game>
+	<game name="Suicide Run (World) (GB Compatible) (Aftermarket) (Unl)">
+		<description>Suicide Run (World) (GB Compatible) (Aftermarket) (Unl)</description>
+		<rom name="Suicide Run (World) (GB Compatible) (Aftermarket) (Unl).gbc" size="262144" crc="10000025"/>
 	</game>
 	<game name="Balloon Fight GB (Japan) (SGB Enhanced, GB Compatible) (NP)">
 		<description>Balloon Fight GB (Japan) (SGB Enhanced, GB Compatible) (NP)</description>
