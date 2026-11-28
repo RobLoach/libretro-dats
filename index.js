@@ -661,15 +661,13 @@ async function writeDat(file, output) {
  * The titles are cleaned up before they are used as keys. Cleaning strips
  * release dates and publishers, so entries that look distinct in the source
  * ("Title (1991)(Ocean)" and "Title (1993)(Ocean)") can still collapse into
- * the same name, and both are written out under it. A "(GB Compatible)" tag
- * stays when the DAT has the same game without it, so the two keep apart.
+ * the same name, and both are written out under it.
  *
  * Overrides map a cleaned title to the serial it should have instead, and
  * default to the DAT's entry in serials.json.
  */
 function collectGames(results, name, overrides = serials[name] || {}) {
 	const games = {}
-	const titles = new Set(results.flatMap((result) => Object.values(result).map((source) => source.title)))
 	for (const result of results) {
 		for (const game in result) {
 			const source = result[game]
@@ -677,8 +675,7 @@ function collectGames(results, name, overrides = serials[name] || {}) {
 				continue
 			}
 
-			const twin = dropTags(source.title, compatibleTags).replace(/ {2,}/g, ' ').trim()
-			const clean = cleanGameName(source.title, name, twin !== source.title && titles.has(twin))
+			const clean = cleanGameName(source.title, name)
 
 			// The title is checked again once it has been cleaned. TOSEC writes
 			// "(beta)" lowercase and without the space the filter looks for, so
@@ -801,7 +798,7 @@ function normalizeLanguages(gameName) {
  * publisher produced, and the original title, which the region and
  * enhancement detection still look at.
  */
-function cleanGameName(game, name, keepCompatible = false) {
+function cleanGameName(game, name) {
 	// Replace Unicode characters, and trim the title. A double quote would end
 	// the title early in the DAT, and unidecode turns curly quotes into them,
 	// so they become single quotes like they do in the publisher.
@@ -860,8 +857,8 @@ function cleanGameName(game, name, keepCompatible = false) {
 	gameName = gameName.replace(/\(M\d\)/g, '')
 
 	// Remove hardware tags like "(SGB Enhanced)" and "(GB Compatible)". The
-	// enhancement_hw field still reads them from the original title.
-	gameName = dropTags(gameName, keepCompatible ? enhancedTags : hardwareTags)
+	// enhancement_hw and tags fields still read them from the original title.
+	gameName = dropTags(gameName, hardwareTags)
 
 	// Final cleanups: revisions, parenthesis spacing and whitespace collapsing.
 	for (const [from, to] of revisionReplacements) {
@@ -900,12 +897,10 @@ const enhancementTags = [
 
 /**
  * Title tags that only name the hardware a game is enhanced by or runs on.
- * "(GB Compatible)" and "(WS Compatible)" can be all that tells a dual-mode
- * game from its colour-only twin, so those stay when the twin exists.
+ * enhancement_hw keeps the first two, and the tags field the compatible ones.
  */
-const enhancedTags = /^(?:CGB\+)?SGB Enhanced$|^NDSi Enhanced$/
 const compatibleTags = /^(?:GB|WS) Compatible$/
-const hardwareTags = new RegExp(`${enhancedTags.source}|${compatibleTags.source}`)
+const hardwareTags = new RegExp(`^(?:CGB\\+)?SGB Enhanced$|^NDSi Enhanced$|${compatibleTags.source}`)
 
 /**
  * Drop the tag parts matching the pattern, and any tag left empty by it.
@@ -915,6 +910,18 @@ function dropTags(title, pattern) {
 		const parts = tag.split(', ').filter((part) => !pattern.test(part))
 		return parts.length > 0 ? `(${parts.join(', ')})` : ''
 	})
+}
+
+/**
+ * The compatibility tags in a title, like "GB Compatible" for a Game Boy Color
+ * game that also runs on the original Game Boy, or null when there are none.
+ */
+function getTags(title) {
+	const tags = []
+	for (const [, tag] of title.matchAll(/\(([^()]+)\)/g)) {
+		tags.push(...tag.split(', ').filter((part) => compatibleTags.test(part)))
+	}
+	return tags.length > 0 ? tags : null
 }
 
 /**
@@ -1022,6 +1029,11 @@ function getGameEntry(gameName, clean, rom) {
 	const enhancementHw = getEnhancementHw(clean.raw)
 	if (enhancementHw) {
 		extraParams += `\n\tenhancement_hw "${enhancementHw}"`
+	}
+
+	const tags = getTags(clean.raw)
+	if (tags) {
+		extraParams += `\n\ttags "${tags.join(' / ')}"`
 	}
 
 	// Handle when there's a serial.
@@ -1425,6 +1437,7 @@ module.exports = {
 	datPublisher,
 	gdiDataTracks,
 	getEnhancementHw,
+	getTags,
 	getExtensions,
 	getLanguages,
 	getGameEntry,

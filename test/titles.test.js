@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert')
-const {cleanGameName, datPublisher, getEnhancementHw, isTosec, keepDatFlag, normalizeCountries, normalizeLanguages, validEntry} = require('..')
+const {cleanGameName, datPublisher, getEnhancementHw, getTags, isTosec, keepDatFlag, normalizeCountries, normalizeLanguages, validEntry} = require('..')
 
 // A DAT name that marks the source as TOSEC, which is the only one whose
 // titles carry two-letter country and language codes.
@@ -75,6 +75,13 @@ test('reads enhancement hardware from the title tags', function () {
 	assert.strictEqual(getEnhancementHw('Super Mario World (USA)'), null)
 })
 
+test('reads the compatibility tags from the title', function () {
+	assert.deepStrictEqual(getTags('Azure Dreams (USA) (SGB Enhanced) (GB Compatible)'), ['GB Compatible'])
+	assert.deepStrictEqual(getTags('Balloon Fight GB (Japan) (SGB Enhanced, GB Compatible) (NP)'), ['GB Compatible'])
+	assert.deepStrictEqual(getTags('Some Game (Japan) (WS Compatible)'), ['WS Compatible'])
+	assert.strictEqual(getTags('Pokemon Yellow (Spain) (CGB+SGB Enhanced)'), null)
+})
+
 test('drops the hardware tags, keeping enhancement_hw', function () {
 	const clean = cleanGameName('Azure Dreams (USA) (SGB Enhanced) (GB Compatible)', 'Test')
 	assert.strictEqual(clean.title, 'Azure Dreams (USA)')
@@ -84,8 +91,6 @@ test('drops the hardware tags, keeping enhancement_hw', function () {
 	assert.strictEqual(cleanGameName('Tetris DX (World) (GB Compatible)', 'Test').title, 'Tetris DX (World)')
 	assert.strictEqual(cleanGameName('Some Game (Europe) (En,Fr) (NDSi Enhanced)', 'Test').title, 'Some Game (Europe) (En,Fr)')
 	assert.strictEqual(cleanGameName('Some Game (Japan) (WS Compatible)', 'Test').title, 'Some Game (Japan)')
-	// A dual-mode game with a colour-only twin keeps its compatible tag.
-	assert.strictEqual(cleanGameName('Some Game (Japan) (SGB Enhanced, GB Compatible)', 'Test', true).title, 'Some Game (Japan) (GB Compatible)')
 	// Other tags stay.
 	assert.strictEqual(cleanGameName('Some Game (Europe) (AGA)', 'Test').title, 'Some Game (Europe) (AGA)')
 })
