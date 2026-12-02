@@ -753,6 +753,21 @@ function isTosec(name) {
 }
 
 /**
+ * Whether the DAT is built from Redump, whose disc titles carry pressing tags.
+ */
+function isRedump(name) {
+	return name.includes('/redump/')
+}
+
+/**
+ * Redump pressing tags: the ring code of the master disc, like "(2M)",
+ * "(8S, 12S)" or "(5R, 6R)", and the reprint markers of the mastering code,
+ * "(R)" and "(R2)". They tell apart pressings of the same game version, which
+ * share a name, while revisions like "(Rev A)" stay.
+ */
+const pressingRegexp = / \((?:\d+[A-Z](?:, \d+[A-Z])*|R\d?)\)/g
+
+/**
  * Convert TOSEC country codes to No-Intro region names, including combined
  * codes: "(JP)" becomes "(Japan)", and "(EU-US)" becomes "(USA, Europe)".
  */
@@ -851,6 +866,11 @@ function cleanGameName(game, name) {
 	if (isTosec(name)) {
 		gameName = normalizeCountries(gameName)
 		gameName = normalizeLanguages(gameName)
+	}
+
+	// Remove Redump pressing tags like "(2M)" and "(R)".
+	if (isRedump(name)) {
+		gameName = gameName.replace(pressingRegexp, '')
 	}
 
 	// Remove TOSEC multi-language counters like "(M3)".
@@ -1446,6 +1466,7 @@ module.exports = {
 	getOptions,
 	grabDiscNumber,
 	hasDiscIndex,
+	isRedump,
 	isTosec,
 	keepDatFlag,
 	normalizeCountries,
