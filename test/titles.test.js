@@ -1,10 +1,13 @@
 const test = require('node:test')
 const assert = require('node:assert')
-const {cleanGameName, datPublisher, getEnhancementHw, getTags, isTosec, keepDatFlag, normalizeCountries, normalizeLanguages, validEntry} = require('..')
+const {cleanGameName, datPublisher, getEnhancementHw, getTags, isRedump, isTosec, keepDatFlag, normalizeCountries, normalizeLanguages, validEntry} = require('..')
 
 // A DAT name that marks the source as TOSEC, which is the only one whose
 // titles carry two-letter country and language codes.
 const TOSEC = 'database/metadat/tosec/Test'
+
+// A DAT name that marks the source as Redump, whose titles carry pressing tags.
+const REDUMP = 'database/metadat/redump/Test'
 
 test('leaves a No-Intro style title alone', function () {
 	assert.strictEqual(cleanGameName('Super Mario World (USA)', 'Test').title, 'Super Mario World (USA)')
@@ -233,4 +236,32 @@ test('keeps entries that only look like a beta', function () {
 	assert.strictEqual(validEntry('PS2 Linux Beta Release 1 (Japan) (En,Ja)'), true)
 	assert.strictEqual(validEntry('Halo 2 (USA) (Multiplayer Beta)'), true)
 	assert.strictEqual(validEntry('Soul Blazer (USA) [T-En by SteppoBlazer Beta] [i]'), true)
+})
+
+test('detects a Redump DAT from its name', function () {
+	assert.strictEqual(isRedump(REDUMP), true)
+	assert.strictEqual(isRedump(TOSEC), false)
+	assert.strictEqual(isRedump('Test'), false)
+})
+
+test('removes Redump ring code pressing tags', function () {
+	assert.strictEqual(cleanGameName('Astal (USA) (3S)', REDUMP).title, 'Astal (USA)')
+	assert.strictEqual(cleanGameName('Virtua Cop (USA) (8S, 12S)', REDUMP).title, 'Virtua Cop (USA)')
+	assert.strictEqual(cleanGameName('Shining Force CD (USA) (5R, 6R)', REDUMP).title, 'Shining Force CD (USA)')
+	assert.strictEqual(cleanGameName('Enemy Zero (Japan) (Disc 3) (Game Disc) (1M, 4M)', REDUMP).title, 'Enemy Zero (Japan) (Disc 3) (Game Disc)')
+})
+
+test('removes Redump reprint tags', function () {
+	assert.strictEqual(cleanGameName('Bug! (USA) (R)', REDUMP).title, 'Bug! (USA)')
+	assert.strictEqual(cleanGameName('Rayman (USA) (R2)', REDUMP).title, 'Rayman (USA)')
+})
+
+test('keeps revisions and other tags next to Redump pressing tags', function () {
+	assert.strictEqual(cleanGameName('Virtua Fighter 2 (Japan) (Rev C) (42M)', REDUMP).title, 'Virtua Fighter 2 (Japan) (Rev C)')
+	assert.strictEqual(cleanGameName('Virtual Hydlide (USA) (P5H)', REDUMP).title, 'Virtual Hydlide (USA) (P5H)')
+	assert.strictEqual(cleanGameName('Wipeout 3D (Europe)', REDUMP).title, 'Wipeout 3D (Europe)')
+})
+
+test('leaves pressing-like tags outside Redump alone', function () {
+	assert.strictEqual(cleanGameName('Astal (USA) (3S)', 'Test').title, 'Astal (USA) (3S)')
 })
