@@ -1,4 +1,4 @@
-const extract = require('extract-zip')
+const AdmZip = require('adm-zip')
 const fs = require('fs')
 const path = require('path')
 const dats = require('./dats.json')
@@ -21,10 +21,10 @@ module.exports = async function downloadAll(options = {}) {
 /**
  * Extract the given zip file to the destination directory.
  */
-async function extractFile(source, dest) {
+function extractFile(source, dest) {
 	console.log('Extracting ' + source)
 	fs.mkdirSync(dest, {recursive: true})
-	await extract(source, {dir: dest})
+	new AdmZip(source).extractAllTo(dest, true)
 }
 
 /**
@@ -64,7 +64,7 @@ async function redumpDownload(element, {force = false} = {}) {
 				}
 				throw new Error(`Response is not a zip file for ${url}`)
 			}
-			await extractFile(file, partDir)
+			extractFile(file, partDir)
 		}
 		fs.rmSync(destDir, {recursive: true, force: true})
 		fs.renameSync(partDir, destDir)
@@ -184,3 +184,4 @@ async function downloadFile(url, dest, {optional = false, attempts = 3, timeout 
 
 module.exports.redumpSystems = redumpSystems
 module.exports.downloadFile = downloadFile
+module.exports.extractFile = extractFile
