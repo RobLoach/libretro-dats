@@ -78,8 +78,10 @@ patterns, and the reason is printed in the run summary:
 }
 ```
 
-`serials.json` fixes serials the source has wrong. Each DAT maps a game's
-name, as written in the DAT, to the serial it gets instead:
+`serials.json` fixes serials the source has wrong, and adds the ones RetroArch
+looks for when the source only has a variant of them, like "SLES-02890/P" for
+"SLES-02890". Each DAT maps a game's name, as written in the DAT, to the serial
+it gets instead:
 
 ``` json
 "database/metadat/redump/Sony - PlayStation 2": {
