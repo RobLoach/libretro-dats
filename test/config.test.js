@@ -1,10 +1,12 @@
 const test = require('node:test')
 const assert = require('node:assert')
+const crypto = require('node:crypto')
 const fs = require('node:fs')
 const path = require('node:path')
 const {getOptions} = require('..')
 const os = require('node:os')
-const {redumpSystems, downloadFile} = require('../download')
+const AdmZip = require('adm-zip')
+const {redumpSystems, downloadFile, extractFile} = require('../download')
 const dats = require('../dats.json')
 const serials = require('../serials.json')
 
@@ -209,4 +211,26 @@ test('times out a download that never answers', async function (t) {
 	}))
 	await assert.rejects(downloadFile('http://example.test/a', tempFile(t), FAST), {name: 'TimeoutError'})
 	assert.strictEqual(calls.count, 3)
+})
+
+test('extracts every file of a zip', function (t) {
+	const file = tempFile(t)
+	const dest = path.join(path.dirname(file), 'out')
+	// Hashes barely compress, so this is read in several pieces, which is what
+	// extract-zip stalled on.
+	const dat = 'Pokémon Channel (Europe)\n' + crypto.randomBytes(500000).toString('hex')
+	const zip = new AdmZip()
+	zip.addFile('Nintendo - GameCube.dat', Buffer.from(dat))
+	zip.addFile('Some Game (Disc 1).cue', Buffer.from('FILE'))
+	zip.writeZip(file)
+
+	extractFile(file, dest)
+	assert.strictEqual(fs.readFileSync(path.join(dest, 'Nintendo - GameCube.dat'), 'utf8'), dat)
+	assert.strictEqual(fs.readFileSync(path.join(dest, 'Some Game (Disc 1).cue'), 'utf8'), 'FILE')
+})
+
+test('rejects a damaged zip', function (t) {
+	const file = tempFile(t)
+	fs.writeFileSync(file, 'PK, but not really a zip')
+	assert.throws(() => extractFile(file, path.dirname(file)))
 })
