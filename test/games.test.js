@@ -210,9 +210,32 @@ test('recognizes the same entry by crc or serial', function () {
 	assert.strictEqual(sameEntry({}, {}), false)
 })
 
+test('only uses the serial of a later print when no other disc has it', function () {
+	const games = collectGames([{
+		A: {title: 'Some Game (Europe)', name: 'a.iso', crc: 'A', serial: 'SLES-00001'},
+		B: {title: 'Some Game (Europe) (Rev 1)', name: 'b.iso', crc: 'B', serial: 'SLES-00001#2'},
+		C: {title: 'Other Game (Europe)', name: 'c.iso', crc: 'C', serial: 'SLES-00002, SLES-00002#2'},
+		D: {title: 'Third Game (Europe)', name: 'd.iso', crc: 'D', serial: 'SLES-00003#2'}
+	}], 'Test')
+	const serials = Object.fromEntries(Object.values(games).flat().map(({rom, clean}) => [
+		clean.title,
+		[...getGameEntry(clean.title, clean, rom).matchAll(/^\tserial "([^"]*)"$/gm)].map((match) => match[1])
+	]))
+	assert.deepStrictEqual(serials, {
+		'Some Game (Europe)': ['SLES-00001'],
+		'Some Game (Europe) (Rev 1)': [],
+		'Other Game (Europe)': ['SLES-00002'],
+		'Third Game (Europe)': ['SLES-00003']
+	})
+})
+
 test('cleans up serials', function () {
 	assert.strictEqual(cleanSerial(' SLUS 00001 '), 'SLUS-00001')
 	assert.strictEqual(cleanSerial('#SLUS-00001'), 'SLUS-00001')
+	assert.strictEqual(cleanSerial('SLES-52956#2'), 'SLES-52956')
+	assert.strictEqual(cleanSerial('SCES-51159/ENG#2'), 'SCES-51159/ENG')
+	assert.strictEqual(cleanSerial('SLES-00119 #2'), 'SLES-00119')
+	assert.strictEqual(cleanSerial('Part #903075'), 'Part-903075')
 	assert.strictEqual(cleanSerial('-SLUS-00001'), 'SLUS-00001')
 	assert.strictEqual(cleanSerial('SLUS-"00001"'), 'SLUS-00001')
 	assert.strictEqual(cleanSerial(''), '')

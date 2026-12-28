@@ -699,7 +699,37 @@ function collectGames(results, name, overrides = serials[name] || {}) {
 			}
 		}
 	}
+	return dropReprintSerials(games)
+}
+
+/**
+ * Drop the serials of later prints, like "SLES-52956#2", when a disc has the
+ * same one without the number. The last game with a serial is the one it's
+ * matched to, so sharing it would name the original after the later print.
+ */
+function dropReprintSerials(games) {
+	const entries = Object.values(games).flat()
+	const isReprint = (serial) => reprintMarker.test(serial)
+	const originals = new Set(entries.flatMap(({rom}) => splitSerials(rom.serial))
+		.filter((serial) => !isReprint(serial)).map(cleanSerial))
+
+	for (const entry of entries) {
+		const serials = splitSerials(entry.rom.serial)
+		if (serials.some(isReprint)) {
+			const kept = serials.filter((serial) => !isReprint(serial) || !originals.has(cleanSerial(serial)))
+			entry.rom = {...entry.rom, serial: kept.join(', ')}
+		}
+	}
 	return games
+}
+
+/**
+ * Split the serials of a game. A comma always separates them, but a slash only
+ * does with spaces around it, as unspaced slashes are part of the serial, like
+ * "SLES-52046/P/GER".
+ */
+function splitSerials(serial) {
+	return serial ? serial.split(/\s*,\s*|\s+\/\s+/) : []
 }
 
 /**
@@ -1058,10 +1088,8 @@ function getGameEntry(gameName, clean, rom) {
 
 	// Handle when there's a serial.
 	if (rom.serial && !ignoreSerials.includes(rom.serial.trim())) {
-		// Multiple serial split into multiple games. A comma always separates
-		// serials, but a slash only does with spaces around it, as unspaced
-		// slashes are part of the serial, like "SLES-52046/P/GER".
-		const serials = rom.serial.split(/\s*,\s*|\s+\/\s+/)
+		// Multiple serials are split into multiple games.
+		const serials = splitSerials(rom.serial)
 		let output = ''
 		for (let serial of serials) {
 			let ogParams = extraParams
@@ -1138,6 +1166,12 @@ function hasDiscIndex(serial, discNumber) {
 }
 
 /**
+ * The number Redump marks a later print of a disc with, like "SLES-52956#2" or
+ * "SLES-00119 #2", as opposed to a longer one like "Part #903075".
+ */
+const reprintMarker = /\s*#\d\s*$/
+
+/**
  * Clean up a serial number.
  */
 function cleanSerial(serial) {
@@ -1146,6 +1180,7 @@ function cleanSerial(serial) {
 	}
 	let output = serial
 		.trim()
+		.replace(reprintMarker, '')
 		.replaceAll(' ', '-')
 		.replaceAll('#', '')
 		// A quote would end the DAT's quoted string early.
